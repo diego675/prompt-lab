@@ -10,11 +10,12 @@ import { initApi } from './api.js';
 import { initSettings, applyTheme, getSea } from './settings.js';
 
 const TABS = [
-  { id: 'lab', label: 'Laboratorio', icon: 'flask' },
-  { id: 'templates', label: 'Plantillas', icon: 'template' },
-  { id: 'tools', label: 'Herramientas', icon: 'tools' },
-  { id: 'library', label: 'Biblioteca', icon: 'library' },
-  { id: 'api', label: 'API', icon: 'api' },
+  { id: 'home', label: 'Inicio', icon: 'pulse', top: true },
+  { id: 'lab', label: 'Laboratorio', icon: 'flask', top: true },
+  { id: 'templates', label: 'Plantillas', icon: 'template', top: true },
+  { id: 'tools', label: 'Herramientas', icon: 'tools', top: true },
+  { id: 'library', label: 'Biblioteca', icon: 'library', top: true },
+  { id: 'api', label: 'API', icon: 'api', top: true },
   { id: 'settings', label: 'Ajustes', icon: 'settings' },
 ];
 
@@ -30,19 +31,30 @@ on('theme', () => sea.refreshTheme());
 on('sea-auto', () => { lsSet('pl_sea', 'soft'); toast('Activé el mar suave para que la página vaya fluida.', 3500); });
 
 function buildNav() {
-  const mk = (host, cls) => {
+  const mk = (host, cls, withIcon) => {
     for (const t of TABS) {
+      if (!t.top && !withIcon) continue;
       const a = el('a', cls); a.href = '#/' + t.id; a.dataset.tab = t.id;
-      a.append(icon(t.icon), el('span', '', t.label));
+      if (withIcon) a.append(icon(t.icon));
+      a.append(el('span', '', t.label));
       host.append(a);
     }
   };
-  mk($('tabs'), 'tab'); mk($('bottom'), 'btab');
+  mk($('tabs'), 'tab', false); mk($('menu-links'), 'mlink', true);
+  const g = el('a', 'tab gear'); g.href = '#/settings'; g.dataset.tab = 'settings'; g.title = 'Ajustes'; g.setAttribute('aria-label', 'Ajustes'); g.append(icon('settings')); $('tabs').append(g);
+  const mb = $('menu-btn');
+  mb.addEventListener('click', () => setMenu(mb.getAttribute('aria-expanded') !== 'true'));
+}
+function setMenu(open) {
+  $('menu-btn').setAttribute('aria-expanded', String(open));
+  $('menu').hidden = !open;
+  document.body.classList.toggle('menu-open', open);
 }
 
 function route() {
   let id = (location.hash.match(/^#\/(\w+)/) || [])[1];
-  if (!TABS.some((t) => t.id === id)) id = 'lab';
+  if (!TABS.some((t) => t.id === id)) id = 'home';
+  setMenu(false);
   for (const t of TABS) $('view-' + t.id).hidden = t.id !== id;
   document.querySelectorAll('[data-tab]').forEach((a) => (a.dataset.tab === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   document.title = (TABS.find((t) => t.id === id).label) + ' · Prompt Lab';
@@ -75,7 +87,6 @@ window.addEventListener('hashchange', route);
 route();
 health();
 
-document.getElementById('cta-start').addEventListener('click', (e) => { e.preventDefault(); $('idea').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('idea').focus({ preventScroll: true }), 400); });
 $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
 
 /* ── intro animada (una vez por sesión) ── */

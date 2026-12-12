@@ -67,18 +67,23 @@
   </div>
 
   <header class="nav">
-    <a class="brand" href="#/lab" aria-label="Prompt Lab, inicio"><img src="/favicon.svg" alt="" width="28" height="28"><span>Prompt Lab</span></a>
+    <a class="brand" href="#/home" aria-label="Prompt Lab, inicio"><img src="/favicon.svg" alt="" width="28" height="28"><span>Prompt Lab</span></a>
     <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
-    <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Comprobando</span><span class="status-extra" id="status-extra"></span></div>
+    <div class="nav-r">
+      <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Comprobando</span><span class="status-extra" id="status-extra"></span></div>
+      <a class="btn primary small nav-cta" href="#/lab"><span>Crear prompt</span></a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    </div>
   </header>
+  <div class="menu" id="menu" hidden><nav id="menu-links" aria-label="Menú"></nav><a class="btn primary big" href="#/lab"><span>Crear prompt</span></a></div>
 
   <main id="top">
-    <section class="view" id="view-lab" aria-label="Laboratorio">
+    <section class="view" id="view-home" aria-label="Inicio">
       <div class="hero">
         <h1><span class="l1">De una idea a un prompt</span> <span class="l2 grad">listo para producción.</span></h1>
         <p class="lede">Cinco agentes independientes trabajan en orden, un archivista guarda todo y tú solo describes lo que quieres lograr.</p>
         <div class="cta">
-          <a class="btn primary big" href="#idea" id="cta-start"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear mi prompt</span></a>
+          <a class="btn primary big" href="#/lab"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear mi prompt</span></a>
           <a class="btn big ghost" href="#/templates"><svg class="i" aria-hidden="true"><use href="#i-template"/></svg><span>Ver plantillas</span></a>
         </div>
         <ul class="facts" aria-label="Datos">
@@ -88,6 +93,9 @@
         </ul>
       </div>
       <div class="marquee" aria-hidden="true"><div class="track"><span>Analista</span><span>Arquitecto</span><span>Ejemplos</span><span>Crítico</span><span>Optimizador</span><span>Archivista</span><span>Analista</span><span>Arquitecto</span><span>Ejemplos</span><span>Crítico</span><span>Optimizador</span><span>Archivista</span></div></div>
+      <section class="sect" aria-labelledby="how-h">
+        <h2 id="how-h" class="sh">Cómo trabaja el equipo</h2>
+        <p class="sp muted">Cinco agentes, cada uno con su propia especialidad, trabajan uno tras otro.</p>
       <ol class="steps" aria-label="Cómo trabaja el equipo">
         <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-analyst"/></svg><b>Analista</b><span>Entiende qué necesitas de verdad.</span></li>
         <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-architect"/></svg><b>Arquitecto</b><span>Diseña el prompt maestro.</span></li>
@@ -95,6 +103,25 @@
         <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-critic"/></svg><b>Crítico</b><span>Busca fallos y riesgos.</span></li>
         <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-optimizer"/></svg><b>Optimizador</b><span>Entrega la versión final.</span></li>
       </ol>
+      </section>
+      <section class="sect" aria-labelledby="feat-h">
+        <h2 id="feat-h" class="sh">Todo en un solo sitio</h2>
+        <p class="sp muted">Crea, mejora, prueba y guarda tus prompts sin salir de aquí.</p>
+        <div class="feats"><a class="feat reveal" href="#/lab"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg><h3>Laboratorio</h3><p>Cinco agentes crean tu prompt en capítulos largos y detallados.</p><span class="more">Abrir <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="feat reveal" href="#/templates"><svg class="i" aria-hidden="true"><use href="#i-template"/></svg><h3>Plantillas</h3><p>Dieciséis ideas listas por categoría, más las tuyas.</p><span class="more">Abrir <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="feat reveal" href="#/tools"><svg class="i" aria-hidden="true"><use href="#i-tools"/></svg><h3>Herramientas</h3><p>Mejora, audita, acorta, traduce y prueba cualquier prompt.</p><span class="more">Abrir <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="feat reveal" href="#/library"><svg class="i" aria-hidden="true"><use href="#i-library"/></svg><h3>Biblioteca</h3><p>Todo se guarda solo. Busca, marca favoritos y descarga.</p><span class="more">Abrir <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="feat reveal" href="#/api"><svg class="i" aria-hidden="true"><use href="#i-api"/></svg><h3>API</h3><p>Cada agente es una API independiente lista para usar.</p><span class="more">Abrir <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="feat reveal" href="#/settings"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><h3>Ajustes</h3><p>Tema, fondo animado, valores por defecto y copias.</p><span class="more">Abrir <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></div>
+      </section>
+      <section class="band reveal" aria-labelledby="band-h">
+        <h2 id="band-h">Empieza con una sola línea.</h2>
+        <p>Escribe qué quieres lograr y deja que el equipo haga el resto.</p>
+        <a class="btn primary big" href="#/lab"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear mi prompt</span></a>
+      </section>
+      <section class="sect" aria-labelledby="faq-h">
+        <h2 id="faq-h" class="sh">Preguntas frecuentes</h2>
+        <div class="faq"><details class="faq-i reveal"><summary>¿Cuesta algo?</summary><p>No. Funciona con planes gratuitos de modelos de lenguaje. El límite diario depende del proveedor.</p></details><details class="faq-i reveal"><summary>¿Se guardan mis prompts?</summary><p>Sí, en este navegador y, si el servidor lo permite, también en una biblioteca privada con tu código.</p></details><details class="faq-i reveal"><summary>¿Qué pasa si un agente no termina?</summary><p>El trabajo queda guardado. Puedes reanudarlo y solo se repite lo que faltó.</p></details><details class="faq-i reveal"><summary>¿Puedo usar los agentes desde mi propia app?</summary><p>Sí. Cada agente es un endpoint POST con JSON. La pestaña API trae ejemplos.</p></details></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-lab" aria-label="Laboratorio" hidden>
+      <header class="view-head"><div><h1 class="vh">Laboratorio</h1><p class="muted">Describe tu idea y el equipo la convierte en un prompt largo y listo para usar.</p></div></header>
       <section class="console" aria-labelledby="lab-h">
         <h2 id="lab-h" class="sr-only">Crear un prompt</h2>
         <div class="field">
@@ -168,8 +195,15 @@
     <section class="view" id="view-settings" aria-label="Ajustes" hidden></section>
   </main>
 
-  <footer class="foot"><p>Prompt Lab. Agentes independientes disponibles como API: analyst, architect, examples, critic, optimizer, tools, archivist.</p></footer>
-  <nav class="bottom" id="bottom" aria-label="Secciones"></nav>
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><a class="brand" href="#/home"><img src="/favicon.svg" alt="" width="28" height="28"><span>Prompt Lab</span></a><p class="muted">Agentes independientes que convierten una idea en un prompt largo, probado y listo para producción.</p></div>
+      <div><h3>Producto</h3><a href="#/lab">Laboratorio</a><a href="#/templates">Plantillas</a><a href="#/tools">Herramientas</a><a href="#/library">Biblioteca</a></div>
+      <div><h3>Desarrolladores</h3><a href="#/api">Documentación de la API</a><a href="/api/health">Estado del servicio</a></div>
+      <div><h3>Cuenta</h3><a href="#/settings">Ajustes</a><a href="#/settings">Copia de seguridad</a></div>
+    </div>
+    <p class="foot-note">Prompt Lab. Hecho con planes gratuitos, disponible 24/7.</p>
+  </footer>
 
   <dialog id="dlg" aria-labelledby="dlg-title">
     <header class="dlg-head"><h3 id="dlg-title"></h3><div class="btns" id="dlg-actions"></div></header>
