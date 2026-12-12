@@ -15,4 +15,4 @@ Escribe una idea y un equipo de agentes independientes la convierte en un prompt
 `/api/analyst`, `/api/architect`, `/api/examples`, `/api/critic`, `/api/optimizer`, `/api/tools`, `/api/archivist`, `/api/library`, `/api/health`.
 
 ## Despliegue
-Importa este repositorio en Vercel (sin framework). Las claves van en `api/_lib/config.js` o, mejor, en variables de entorno (`.env.example`). Mantén el repositorio privado si dejas claves en `config.js`.
+Importa este repositorio en Vercel (sin framework). Las claves van solo en variables de entorno de Vercel (Settings, Environment Variables; los nombres están en `.env.example`). Nunca se guardan en el código.

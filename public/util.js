@@ -102,6 +102,29 @@ function bump(name) {
 }
 
 /* ── red ── */
+/* ── registro de errores (solo en este navegador) ── */
+const ERR_KEY = 'pl_errlog';
+export const getErrors = () => parse(lsGet(ERR_KEY), []);
+export const clearErrors = () => { lsDel(ERR_KEY); emit('errlog'); };
+export function logError(where, message, status) {
+  const list = getErrors();
+  list.unshift({ t: Date.now(), where, message: String(message).slice(0, 300), status: status || null });
+  lsSet(ERR_KEY, JSON.stringify(list.slice(0, 30)));
+  emit('errlog');
+}
+/* mensaje claro según el tipo de fallo */
+export function friendly(e) {
+  const s = e && e.status;
+  if (s === 429) return 'Hay demasiadas peticiones. Espera un minuto y vuelve a intentar.';
+  if (s === 503) return 'El modelo está ocupado o sin cuota gratis por ahora. Tu avance está guardado.';
+  if (s === 504) return 'El modelo tardó demasiado. Reintenta o baja la profundidad.';
+  if (s === 413) return 'El texto es demasiado largo para esta herramienta.';
+  if (s === 500) return 'El servidor no tiene configurada la clave del modelo. Revisa las variables de entorno.';
+  if (s >= 400 && s < 500) return (e.message || 'La petición no es válida.');
+  if (e instanceof TypeError) return 'No hay conexión con el servidor. Revisa tu internet.';
+  return e && e.message ? e.message : 'Ocurrió un error inesperado.';
+}
+
 export async function post(url, body, signal) {
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
@@ -111,6 +134,7 @@ export async function post(url, body, signal) {
     return data;
   } catch (e) {
     if (e.name === 'AbortError') throw stopErr();
+    if (!(e instanceof Error) || !e.friendlyDone) { const m = friendly(e); logError(url.replace('/api/', ''), m, e.status); e.message = m; e.friendlyDone = true; }
     throw e;
   }
 }

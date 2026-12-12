@@ -990,3 +990,39 @@ body { position: relative; }
   .band, :root[data-theme="light"] .band, :root[data-theme="dark"] .band { grid-template-columns: 1fr; box-shadow: 5px 5px 0 #8a8a8a; }
   .band .btn { grid-column: 1; grid-row: auto; justify-self: stretch; margin-top: 16px; }
 }
+
+/* Estado del sistema */
+.st-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 8px; }
+.st-card { padding: 20px; border: var(--bw) solid var(--bd); border-radius: 14px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+.st-top { display: flex; align-items: center; gap: 10px; } .st-top h3 { margin: 0; font-size: 15px; font-weight: 750; }
+.st-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.st-dot.ok { background: #1db57a; box-shadow: 0 0 0 4px rgba(29, 181, 122, .2); } .st-dot.bad { background: var(--err); box-shadow: 0 0 0 4px rgba(255, 107, 107, .2); } .st-dot.warn { background: #d9a02b; }
+.st-val { margin: 6px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; } .st-card .muted { margin: 0; font-size: 13.5px; }
+.sh2 { margin: 32px 0 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.st-list { list-style: none; margin: 0 0 14px; padding: 0; border: var(--bw) solid var(--bd); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.st-row { display: grid; grid-template-columns: 24px minmax(110px, 1fr) minmax(130px, 1.2fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.st-row:last-child { border-bottom: 0; } .st-row code { font: 13px var(--mono); color: var(--muted); }
+.st-badge { font-size: 12px; font-weight: 750; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--bd); } .st-badge.ok { background: rgba(29, 181, 122, .15); } .st-badge.bad { background: rgba(255, 107, 107, .18); }
+.st-eh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .st-eh .sh2 { margin-right: auto; }
+.st-errs { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+.st-err { display: grid; grid-template-columns: 170px 150px 1fr; gap: 12px; padding: 12px 14px; border: 1px solid var(--bd); border-left: 4px solid var(--err); border-radius: 10px; background: var(--surface); font-size: 14px; }
+.st-err code { font: 12.5px var(--mono); }
+@media (max-width: 960px) { .st-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .st-grid { grid-template-columns: 1fr; } .st-row { grid-template-columns: 24px 1fr auto; } .st-row code { display: none; } .st-err { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Galería de capturas */
+.shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.shot { margin: 0; display: grid; gap: 12px; align-content: start; }
+.shot.big { grid-column: 1 / -1; }
+.shot .frame { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border: var(--bw) solid var(--bd); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface-2); }
+.shot .frame i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--bd); }
+.shot .frame span { margin-left: 10px; font: 600 12px var(--mono); color: var(--muted); }
+.shot img { display: block; width: 100%; height: auto; margin-top: -12px; border: var(--bw) solid var(--bd); border-radius: 0 0 14px 14px; background: var(--surface); }
+.shot figcaption { font-size: 15px; color: var(--muted); max-width: 60ch; } .shot figcaption b { color: var(--ink); }
+@media (max-width: 720px) { .shots { grid-template-columns: 1fr; } }
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pillar { padding: 26px; border: var(--bw) solid var(--bd); border-radius: 16px; background: var(--surface); display: grid; gap: 10px; align-content: start; }
+.pillar h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.025em; }
+.pillar p { margin: 0; color: var(--muted); font-size: 15px; }
+.pillar a { font-weight: 750; font-size: 14.5px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 860px) { .pillars { grid-template-columns: 1fr; } }

@@ -1,5 +1,4 @@
 // Núcleo compartido: seguridad, proveedores de modelo (con respaldo) y modo "Biblia".
-import { CONFIG } from './config.js';
 
 const WINDOW_MS = 60_000;
 const MAX_REQ_PER_WINDOW = 60; // un equipo completo hace muchas llamadas (partes + continuaciones)
@@ -55,9 +54,9 @@ export function precheck(req, res) {
 }
 
 // Proveedores: LLM_* (principal) y LLM2_* (respaldo opcional si el principal se queda sin cuota).
-// Las variables de entorno tienen prioridad sobre config.js.
+// Las claves SOLO se leen de variables de entorno (Vercel > Settings > Environment Variables). Nunca se guardan en el código.
 function providers() {
-  const e = { ...CONFIG };
+  const e = {};
   for (const [k, v] of Object.entries(process.env)) if (v) e[k] = v;
   const list = [];
   for (const p of ['LLM', 'LLM2']) {
@@ -73,6 +72,7 @@ function providers() {
   return list;
 }
 export const providerCount = () => providers().length;
+export const providerHosts = () => providers().map((p) => { try { return new URL(p.base).host; } catch { return 'desconocido'; } });
 
 export async function callLLM(messages, { temperature = 0.4, maxTokens } = {}) {
   const list = providers();

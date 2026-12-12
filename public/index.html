@@ -81,7 +81,7 @@
     <section class="view" id="view-home" aria-label="Inicio">
       <div class="hero">
         <h1><span class="l1">De una idea a un prompt</span> <span class="l2 grad">listo para producción.</span></h1>
-        <p class="lede">Cinco agentes independientes trabajan en orden, un archivista guarda todo y tú solo describes lo que quieres lograr.</p>
+        <p class="lede">Un equipo de cinco agentes especializados analiza, diseña, prueba, critica y optimiza tu idea. Un archivista lo guarda todo. Tú solo escribes lo que quieres lograr.</p>
         <div class="cta">
           <a class="btn primary big" href="#/lab"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear mi prompt</span></a>
           <a class="btn big ghost" href="#/templates"><svg class="i" aria-hidden="true"><use href="#i-template"/></svg><span>Ver plantillas</span></a>
@@ -102,6 +102,24 @@
         <h2 id="feat-h" class="sh">Todo en un solo sitio</h2>
         <p class="sp muted">Crea, mejora, prueba y guarda tus prompts sin salir de aquí.</p>
         <div class="feats"><a class="feat reveal" href="#/lab"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg><h3>Laboratorio</h3><p>Cinco agentes crean tu prompt en capítulos largos y detallados.</p><span class="more">Abrir</span></a><a class="feat reveal" href="#/templates"><svg class="i" aria-hidden="true"><use href="#i-template"/></svg><h3>Plantillas</h3><p>Dieciséis ideas listas por categoría, más las tuyas.</p><span class="more">Abrir</span></a><a class="feat reveal" href="#/tools"><svg class="i" aria-hidden="true"><use href="#i-tools"/></svg><h3>Herramientas</h3><p>Mejora, audita, acorta, traduce y prueba cualquier prompt.</p><span class="more">Abrir</span></a><a class="feat reveal" href="#/library"><svg class="i" aria-hidden="true"><use href="#i-library"/></svg><h3>Biblioteca</h3><p>Todo se guarda solo. Busca, marca favoritos y descarga.</p><span class="more">Abrir</span></a><a class="feat reveal" href="#/api"><svg class="i" aria-hidden="true"><use href="#i-api"/></svg><h3>API</h3><p>Cada agente es una API independiente lista para usar.</p><span class="more">Abrir</span></a><a class="feat reveal" href="#/settings"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><h3>Ajustes</h3><p>Tema, fondo animado, valores por defecto y copias.</p><span class="more">Abrir</span></a></div>
+      </section>
+      <section class="sect" aria-labelledby="shots-h">
+        <h2 id="shots-h" class="sh">Así se ve por dentro</h2>
+        <p class="sp muted">Capturas reales de la interfaz con datos de ejemplo.</p>
+        <div class="shots">
+          <figure class="shot big reveal"><div class="frame"><i></i><i></i><i></i><span>Laboratorio</span></div><img src="/img/lab.png" alt="Laboratorio con los cinco agentes terminados y el prompt final visible" width="1280" height="800" loading="lazy"><figcaption><b>El equipo en acción.</b> Cada agente escribe su documento por capítulos y puedes leerlo mientras avanza.</figcaption></figure>
+          <figure class="shot reveal"><div class="frame"><i></i><i></i><i></i><span>Medidor</span></div><img src="/img/tools.png" alt="Medidor de calidad de un prompt con puntuación y criterios" width="1280" height="800" loading="lazy"><figcaption><b>Mide tu prompt.</b> Una nota de 0 a 100 y qué le falta, sin gastar cuota.</figcaption></figure>
+          <figure class="shot reveal"><div class="frame"><i></i><i></i><i></i><span>Biblioteca</span></div><img src="/img/library.png" alt="Biblioteca con documentos guardados, etiquetas y favoritos" width="1280" height="800" loading="lazy"><figcaption><b>Todo queda guardado.</b> Busca, marca favoritos y descarga cuando quieras.</figcaption></figure>
+        </div>
+      </section>
+      <section class="sect" aria-labelledby="trust-h">
+        <h2 id="trust-h" class="sh">Hecho para que no te quedes a medias</h2>
+        <p class="sp muted">Cuando algo falla, la página te dice qué pasó y cómo seguir.</p>
+        <div class="pillars">
+          <article class="pillar reveal"><h3>Errores claros</h3><p>Si el modelo está ocupado, sin cuota o sin conexión, verás un mensaje en español con el motivo. Tu avance queda guardado y puedes reanudar.</p><a href="#/status">Ver el registro de errores</a></article>
+          <article class="pillar reveal"><h3>Estado a la vista</h3><p>Comprueba en una pantalla si el servidor responde, cuántos modelos hay configurados y si cada agente está activo.</p><a href="#/status">Abrir el estado del sistema</a></article>
+          <article class="pillar reveal"><h3>Tus datos son tuyos</h3><p>Los documentos se guardan en tu navegador. Las claves del modelo viven solo en el servidor y nunca se muestran en la página.</p><a href="#/settings">Hacer una copia de seguridad</a></article>
+        </div>
       </section>
       <section class="band reveal" aria-labelledby="band-h">
         <h2 id="band-h">Empieza con una sola línea.</h2>
@@ -187,13 +205,14 @@
     <section class="view" id="view-library" aria-label="Biblioteca" hidden></section>
     <section class="view" id="view-api" aria-label="API" hidden></section>
     <section class="view" id="view-settings" aria-label="Ajustes" hidden></section>
+    <section class="view" id="view-status" aria-label="Estado del sistema" hidden></section>
   </main>
 
   <footer class="foot">
     <div class="foot-grid">
       <div><a class="brand" href="#/home"><span>Prompt Lab</span></a><p class="muted">Agentes independientes que convierten una idea en un prompt largo, probado y listo para producción.</p></div>
       <div><h3>Producto</h3><a href="#/lab">Laboratorio</a><a href="#/templates">Plantillas</a><a href="#/tools">Herramientas</a><a href="#/library">Biblioteca</a></div>
-      <div><h3>Desarrolladores</h3><a href="#/api">Documentación de la API</a><a href="/api/health">Estado del servicio</a></div>
+      <div><h3>Desarrolladores</h3><a href="#/api">Documentación de la API</a><a href="#/status">Estado del sistema</a></div>
       <div><h3>Cuenta</h3><a href="#/settings">Ajustes</a><a href="#/settings">Copia de seguridad</a></div>
     </div>
     <p class="foot-note">Prompt Lab. Hecho con planes gratuitos, disponible 24/7.</p>

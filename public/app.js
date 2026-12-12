@@ -7,6 +7,8 @@ import { initTools } from './tools.js';
 import { initLibrary } from './library.js';
 import { setServer, loadRemote, renderLibrary } from './library.js';
 import { initApi } from './api.js';
+import { initStatus } from './status.js';
+import { logError } from './util.js';
 import { initPalette } from './palette.js';
 import { initSettings, applyTheme, getSea } from './settings.js';
 
@@ -18,6 +20,7 @@ const TABS = [
   { id: 'library', label: 'Biblioteca', icon: 'library', top: true },
   { id: 'api', label: 'API', icon: 'api', top: true },
   { id: 'settings', label: 'Ajustes', icon: 'settings' },
+  { id: 'status', label: 'Estado', icon: 'pulse' },
 ];
 
 applyTheme();
@@ -85,7 +88,10 @@ initTools($('view-tools'));
 initLibrary($('view-library'));
 initApi($('view-api'));
 initSettings($('view-settings'), sea);
+initStatus($('view-status'));
 initPalette(sea);
+window.addEventListener('error', (e) => logError('página', e.message || 'Error de la página'));
+window.addEventListener('unhandledrejection', (e) => { if (!(e.reason && (e.reason.stopped || e.reason.friendlyDone))) logError('página', (e.reason && e.reason.message) || 'Promesa rechazada'); });
 window.addEventListener('hashchange', route);
 route();
 health();

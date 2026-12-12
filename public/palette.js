@@ -3,7 +3,7 @@ import { $, el, icon, go, emit, lsSet, copyText, toast, shared } from './util.js
 import { TOOLS, openTool } from './tools.js';
 import { applyTheme, getTheme } from './settings.js';
 
-const PAGES = [['home', 'Inicio', 'flask'], ['lab', 'Laboratorio', 'flask'], ['templates', 'Plantillas', 'template'], ['tools', 'Herramientas', 'tools'], ['library', 'Biblioteca', 'library'], ['api', 'API', 'api'], ['settings', 'Ajustes', 'settings']];
+const PAGES = [['home', 'Inicio', 'flask'], ['lab', 'Laboratorio', 'flask'], ['templates', 'Plantillas', 'template'], ['tools', 'Herramientas', 'tools'], ['library', 'Biblioteca', 'library'], ['api', 'API', 'api'], ['settings', 'Ajustes', 'settings'], ['status', 'Estado del sistema', 'pulse']];
 let items = [], shown = [], sel = 0;
 
 function build(sea) {
