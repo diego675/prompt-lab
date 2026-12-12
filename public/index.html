@@ -4,156 +4,152 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef1f6">
   <title>Prompt Lab</title>
-  <meta name="description" content="Escribe una idea y un equipo de agentes la convierte en un prompt listo para producción.">
+  <meta name="description" content="Agentes independientes que convierten una idea en un prompt largo, probado y listo para producción.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <canvas id="nano" aria-hidden="true"></canvas>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- Iconos propios de Prompt Lab · cuadrícula 24 px, trazo 1.75, extremos redondeados -->
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5.3L4.7 17.6A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.7-3.4L14 8.3V3"/><path d="M7.6 14.5h8.8"/><circle cx="10.5" cy="17.6" r=".6"/><circle cx="14" cy="16.6" r=".6"/></symbol>
+  <symbol id="i-template" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.6"/><rect x="3" y="13.5" width="8" height="6.5" rx="1.6"/><path d="M15 14h6M15 17h6M15 20h3.5"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><rect x="3" y="4" width="4.2" height="16" rx="1.1"/><rect x="9" y="4" width="4.2" height="16" rx="1.1"/><path d="m15.4 6.2 3.8-1 2.9 11.9-3.8 1z" transform="translate(-1 0)"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24"><path d="m8 7.5-4.5 4.5L8 16.5M16 7.5l4.5 4.5-4.5 4.5M13.6 5 10.4 19"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-analyst" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 5.3 5.3M7.7 10.5h5.6M10.5 7.7v5.6"/></symbol>
+  <symbol id="i-architect" viewBox="0 0 24 24"><path d="M4 20 12 4l8 16M7.4 14.2h9.2"/><circle cx="12" cy="4.2" r="1.3"/></symbol>
+  <symbol id="i-examples" viewBox="0 0 24 24"><path d="m12 3 9 4.6-9 4.6-9-4.6zM3 12.2l9 4.6 9-4.6M3 16.9 12 21.5l9-4.6"/></symbol>
+  <symbol id="i-critic" viewBox="0 0 24 24"><path d="M12 3 4.6 6v5.6c0 4.4 3.1 7.7 7.4 9.4 4.3-1.7 7.4-5 7.4-9.4V6z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></symbol>
+  <symbol id="i-optimizer" viewBox="0 0 24 24"><path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21"/><path d="m12 7.6 1.5 2.9 2.9 1.5-2.9 1.5-1.5 2.9-1.5-2.9L7.6 12l2.9-1.5z"/></symbol>
+  <symbol id="i-archivist" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10.2h14V9M10 13h4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="1.8"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M5 15.5V6.7A1.7 1.7 0 0 1 6.7 5h8.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9 12 4.5 16.5 9M5 20h14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10.2 11v5.5M13.8 11v5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5v-6.5h14V17h-2M7 14h10v6H7z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8 8 0 0 1 9.4 4 8 8 0 1 0 20 14.6z"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m4.5 19.5 9-9M12.8 4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9zM18 12.5l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.6 6v5.6c0 4.4 3.1 7.7 7.4 9.4 4.3-1.7 7.4-5 7.4-9.4V6z"/><path d="M12 8.5v4.2M12 15.6v.2"/></symbol>
+  <symbol id="i-compress" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7.5v9M6 9.5c0 2.5 3.5 2.5 10 2.5"/></symbol>
+  <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8.5 4C6.6 4 5.8 5 5.8 6.8v2.6c0 1.2-.8 2.3-2.3 2.6 1.5.3 2.3 1.4 2.3 2.6v2.6c0 1.8.8 2.8 2.7 2.8M15.5 4c1.9 0 2.7 1 2.7 2.8v2.6c0 1.2.8 2.3 2.3 2.6-1.5.3-2.3 1.4-2.3 2.6v2.6c0 1.8-.8 2.8-2.7 2.8"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-sea" viewBox="0 0 24 24"><path d="M3 9c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 14c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 19c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4h11v16.5L12 16.8 6.5 20.5z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</svg>
+
+  <canvas id="sea" aria-hidden="true"></canvas>
 
   <header class="nav">
-    <a class="brand" href="#top" aria-label="Prompt Lab, inicio">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="3.2" fill="currentColor"/><path d="M16 3v9M28 22l-8-4.6M4 22l8-4.6" stroke="currentColor" stroke-width="2"/></svg>
-      <span>Prompt Lab</span>
-    </a>
-    <nav class="links" aria-label="Secciones">
-      <a href="#lab">Laboratorio</a>
-      <a href="#team">Equipo</a>
-      <a href="#library">Biblioteca</a>
-    </nav>
+    <a class="brand" href="#/lab" aria-label="Prompt Lab, inicio"><img src="/favicon.svg" alt="" width="28" height="28"><span>Prompt Lab</span></a>
+    <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
     <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Comprobando</span><span class="status-extra" id="status-extra"></span></div>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <h1>Escribe una idea. Seis agentes la convierten en un prompt listo para producción.</h1>
-      <p class="lede">Cada agente trabaja por separado: uno analiza lo que necesitas, otro diseña el prompt, otro escribe los ejemplos, otro lo ataca para encontrar fallos y otro entrega la versión final. Un archivista guarda todo.</p>
-      <p class="hint">Toca la pantalla: los nanobots despiertan.</p>
-    </section>
-
-    <section class="console" id="lab" aria-labelledby="lab-h">
-      <h2 id="lab-h" class="sr-only">Laboratorio</h2>
-      <div class="field">
-        <div class="field-head">
-          <label for="idea">Tu idea</label>
-          <span class="count" id="count">0 de 6000</span>
-        </div>
-        <textarea id="idea" maxlength="6000" rows="5" placeholder="Describe qué quieres lograr con el prompt, aunque sea en una línea. Ejemplo: un asistente que prepare a una persona para entrevistas de marketing digital."></textarea>
+    <section class="view" id="view-lab" aria-label="Laboratorio">
+      <div class="hero">
+        <h1>Escribe una idea. Un equipo de agentes la convierte en un prompt listo para producción.</h1>
+        <p class="lede">Un analista, un arquitecto, un autor de ejemplos, un crítico y un optimizador trabajan por separado. Un archivista guarda todo.</p>
       </div>
-
-      <div class="params">
-        <fieldset class="seg">
-          <legend>Profundidad</legend>
-          <label><input type="radio" name="depth" value="standard"><span>Estándar</span></label>
-          <label><input type="radio" name="depth" value="bible" checked><span>Biblia</span></label>
-          <label><input type="radio" name="depth" value="extreme"><span>Biblia extrema</span></label>
-        </fieldset>
-        <div class="select">
-          <label for="target">Modelo destino</label>
-          <select id="target">
-            <option value="any">Cualquiera</option>
-            <option value="chatgpt">ChatGPT</option>
-            <option value="claude">Claude</option>
-            <option value="gemini">Gemini</option>
-            <option value="open">Código abierto (Llama, Mistral, Qwen)</option>
-          </select>
+      <section class="console" aria-labelledby="lab-h">
+        <h2 id="lab-h" class="sr-only">Crear un prompt</h2>
+        <div class="field">
+          <div class="field-head"><label for="idea">Tu idea</label><span class="count" id="count">0 de 6000</span></div>
+          <textarea id="idea" maxlength="6000" rows="5" placeholder="Describe qué quieres lograr con el prompt, aunque sea en una línea. Ejemplo: un asistente que prepare a una persona para entrevistas de marketing digital."></textarea>
         </div>
-        <div class="select">
-          <label for="lang">Idioma del resultado</label>
-          <select id="lang">
-            <option value="es">Español</option>
-            <option value="en">Inglés</option>
-            <option value="auto">El mismo de tu idea</option>
-          </select>
+        <div class="quick-row"><span class="muted">Ideas rápidas</span><div class="chips" id="quick"></div></div>
+        <div class="params">
+          <fieldset class="seg">
+            <legend>Profundidad</legend>
+            <label><input type="radio" name="depth" value="standard"><span>Estándar</span></label>
+            <label><input type="radio" name="depth" value="bible" checked><span>Biblia</span></label>
+            <label><input type="radio" name="depth" value="extreme"><span>Extrema</span></label>
+          </fieldset>
+          <div class="select"><label for="target">Modelo destino</label>
+            <select id="target"><option value="any">Cualquiera</option><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="open">Código abierto</option></select></div>
+          <div class="select"><label for="lang">Idioma del resultado</label>
+            <select id="lang"><option value="es">Español</option><option value="en">Inglés</option><option value="auto">El de tu idea</option></select></div>
         </div>
-      </div>
-
-      <div class="actions-row">
-        <p class="depth-note" id="depth-note"></p>
-        <div class="btns">
-          <button id="stop" class="btn" type="button" hidden>Detener</button>
-          <button id="save" class="btn" type="button">Guardar copia</button>
-          <button id="run" class="btn primary" type="button">Crear prompt</button>
+        <div class="actions-row">
+          <p class="depth-note" id="depth-note"></p>
+          <div class="btns">
+            <button type="button" id="stop" class="btn" hidden><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span>Detener</span></button>
+            <button type="button" id="save-tpl" class="btn"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Guardar idea</span></button>
+            <button type="button" id="save" class="btn"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Guardar copia</span></button>
+            <button type="button" id="run" class="btn primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear prompt</span></button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <div id="banner" class="banner" role="status" hidden></div>
+      <div id="banner" class="banner" role="status" hidden></div>
 
-    <section class="team" id="team" aria-labelledby="team-h">
-      <div class="team-head">
-        <h2 id="team-h">Equipo de trabajo</h2>
-        <p class="team-meta" id="team-meta" aria-live="polite">Todavía no hay trabajo en curso.</p>
-      </div>
-      <div class="workspace">
-        <ol class="rail" id="rail" aria-label="Agentes"></ol>
-        <article class="viewer" aria-live="off">
-          <header class="viewer-head">
-            <div class="viewer-title">
-              <h3 id="v-title">Analista</h3>
-              <p id="v-meta">Sin resultado todavía.</p>
-            </div>
-            <div class="viewer-tools">
-              <div class="toggle" role="group" aria-label="Vista">
-                <button type="button" id="v-fmt" aria-pressed="true">Formato</button>
-                <button type="button" id="v-raw" aria-pressed="false">Texto</button>
+      <section class="team" aria-labelledby="team-h">
+        <div class="team-head"><h2 id="team-h">Equipo de trabajo</h2><p class="team-meta" id="team-meta" aria-live="polite">Todavía no hay trabajo en curso.</p></div>
+        <div class="workspace">
+          <ol class="rail" id="rail" aria-label="Agentes"></ol>
+          <article class="viewer">
+            <header class="viewer-head">
+              <div class="viewer-title"><span class="vicon" id="v-icon"></span><div><h3 id="v-title">Analista</h3><p id="v-meta">Sin resultado todavía.</p></div></div>
+              <div class="viewer-tools">
+                <div class="toggle" role="group" aria-label="Vista"><button type="button" id="v-fmt" aria-pressed="true">Formato</button><button type="button" id="v-raw" aria-pressed="false">Texto</button></div>
+                <button type="button" id="v-run" class="btn small"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Solo este</span></button>
+                <button type="button" id="v-more" class="btn small"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Ampliar</span></button>
+                <button type="button" id="v-copy" class="btn small"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar</span></button>
               </div>
-              <button type="button" class="btn small" id="v-run">Ejecutar solo este</button>
-              <button type="button" class="btn small" id="v-more">Ampliar</button>
-              <button type="button" class="btn small" id="v-copy">Copiar todo</button>
-            </div>
-          </header>
-          <div class="viewer-body doc" id="v-body" tabindex="0"></div>
-        </article>
-      </div>
+            </header>
+            <div class="viewer-body doc" id="v-body" tabindex="0"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="final" id="final" hidden aria-labelledby="final-h">
+        <div class="final-head">
+          <div><h2 id="final-h">Prompt final</h2><p id="final-meta" class="muted"></p></div>
+          <div class="btns">
+            <button type="button" id="final-vars" class="btn small" title="Rellena los [CAMPOS] sin gastar API"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg><span>Rellenar variables</span></button>
+            <button type="button" id="final-test" class="btn small"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Probar</span></button>
+            <button type="button" id="final-print" class="btn small"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg><span>Imprimir</span></button>
+            <button type="button" id="final-dl" class="btn small"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Descargar .md</span></button>
+            <button type="button" id="final-copy" class="btn primary"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar prompt final</span></button>
+          </div>
+        </div>
+        <pre class="final-pre" id="final-pre" tabindex="0"></pre>
+      </section>
     </section>
 
-    <section class="final" id="final" hidden aria-labelledby="final-h">
-      <div class="final-head">
-        <div>
-          <h2 id="final-h">Prompt final</h2>
-          <p id="final-meta" class="muted"></p>
-        </div>
-        <div class="btns">
-          <button type="button" class="btn" id="final-dl">Descargar todo (.md)</button>
-          <button type="button" class="btn primary" id="final-copy">Copiar prompt final</button>
-        </div>
-      </div>
-      <pre class="final-pre" id="final-pre" tabindex="0"></pre>
-    </section>
-
-    <section class="library" id="library" aria-labelledby="lib-h">
-      <div class="lib-head">
-        <div>
-          <h2 id="lib-h">Biblioteca</h2>
-          <p class="muted">Todo lo que genera el equipo se guarda aquí. Tu código privado, guardado en este navegador, te permite recuperarlo desde otro dispositivo.</p>
-        </div>
-        <div class="btns">
-          <button id="copy-code" class="btn small" type="button">Copiar mi código</button>
-          <button id="use-code" class="btn small" type="button">Usar otro código</button>
-        </div>
-      </div>
-      <label class="sr-only" for="lib-search">Buscar en la biblioteca</label>
-      <input id="lib-search" class="search" type="search" placeholder="Buscar por título o etiqueta" autocomplete="off">
-      <ul id="lib-list" class="lib-list"></ul>
-    </section>
+    <section class="view" id="view-templates" aria-label="Plantillas" hidden></section>
+    <section class="view" id="view-tools" aria-label="Herramientas" hidden></section>
+    <section class="view" id="view-library" aria-label="Biblioteca" hidden></section>
+    <section class="view" id="view-api" aria-label="API" hidden></section>
+    <section class="view" id="view-settings" aria-label="Ajustes" hidden></section>
   </main>
 
-  <footer class="foot">
-    <p>Prompt Lab. Agentes independientes disponibles como API: analyst, architect, examples, critic, optimizer, archivist.</p>
-  </footer>
+  <footer class="foot"><p>Prompt Lab. Agentes independientes disponibles como API: analyst, architect, examples, critic, optimizer, tools, archivist.</p></footer>
+  <nav class="bottom" id="bottom" aria-label="Secciones"></nav>
 
   <dialog id="dlg" aria-labelledby="dlg-title">
-    <header class="dlg-head">
-      <h3 id="dlg-title"></h3>
-      <div class="btns">
-        <button type="button" class="btn small" id="dlg-dl">Descargar .md</button>
-        <button type="button" class="btn small" id="dlg-close">Cerrar</button>
-      </div>
-    </header>
+    <header class="dlg-head"><h3 id="dlg-title"></h3><div class="btns" id="dlg-actions"></div></header>
     <div class="doc dlg-body" id="dlg-body" tabindex="0"></div>
   </dialog>
 
+  <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <noscript><p class="noscript">Prompt Lab necesita JavaScript para funcionar.</p></noscript>
   <script src="/app.js" type="module"></script>

@@ -6,7 +6,7 @@ export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     status: 'ok',
-    agents: ['analyst', 'architect', 'examples', 'critic', 'optimizer', 'archivist'],
+    agents: ['analyst', 'architect', 'examples', 'critic', 'optimizer', 'archivist', 'tools'],
     archive: storeEnabled(),
     providers: providerCount(),
     time: new Date().toISOString(),

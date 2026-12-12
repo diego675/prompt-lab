@@ -179,7 +179,15 @@ export function renderMd(container, text, onCopy) {
     inline(p, para.join('\n'));
     frag.append(p);
   }
-  container.replaceChildren(frag);
+  // Cada capítulo va en su propia <section>: el navegador no dibuja lo que está fuera de pantalla.
+  const out = document.createDocumentFragment();
+  let sec = null;
+  for (const node of [...frag.childNodes]) {
+    if (node.nodeName === 'H2' && node.classList.contains('chapter')) { sec = el('section', 'chap'); out.append(sec); sec.append(node); }
+    else if (node.nodeName === 'H2' && node.classList.contains('part')) { sec = null; out.append(node); }
+    else (sec || out).append(node);
+  }
+  container.replaceChildren(out);
 }
 
 // Utilidades de estructura usadas por la app
@@ -215,4 +223,10 @@ export function firstFence(body) {
     return out.join('\n');
   }
   return body.trim();
+}
+
+// Devuelve el prompt final (bloque de código del capítulo "Prompt final") de un documento del optimizador.
+export function extractFinal(text) {
+  const blk = chapterBlocks(text || '').find((b) => /PROMPT FINAL|FINAL PROMPT/i.test(b.title));
+  return blk ? firstFence(blk.body) : '';
 }
