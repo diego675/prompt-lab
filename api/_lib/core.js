@@ -1,4 +1,5 @@
 // Núcleo compartido: seguridad, proveedores de modelo (con respaldo) y modo "Biblia".
+import { CONFIG } from './config.js';
 
 const WINDOW_MS = 60_000;
 const MAX_REQ_PER_WINDOW = 60; // un equipo completo hace muchas llamadas (partes + continuaciones)
@@ -55,7 +56,8 @@ export function precheck(req, res) {
 
 // Proveedores: LLM_* (principal) y LLM2_* (respaldo opcional si el principal se queda sin cuota).
 function providers() {
-  const e = process.env;
+  const e = { ...CONFIG };
+  for (const [k, v] of Object.entries(process.env)) if (v) e[k] = v;
   const list = [];
   for (const p of ['LLM', 'LLM2']) {
     if (e[`${p}_API_KEY`] && e[`${p}_BASE_URL`] && e[`${p}_MODEL`]) {
