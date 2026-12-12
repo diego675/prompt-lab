@@ -2,63 +2,160 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Prompt Lab</title>
-  <meta name="description" content="Un equipo de agentes que arma prompts como un prompt engineer.">
+  <meta name="description" content="Escribe una idea y un equipo de agentes la convierte en un prompt listo para producción.">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true">◆</span> Prompt Lab</div>
-    <div class="status" id="status" role="status"><span class="dot"></span><span id="status-text">Comprobando…</span></div>
+  <canvas id="nano" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Prompt Lab, inicio">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="3.2" fill="currentColor"/><path d="M16 3v9M28 22l-8-4.6M4 22l8-4.6" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Prompt Lab</span>
+    </a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#lab">Laboratorio</a>
+      <a href="#team">Equipo</a>
+      <a href="#library">Biblioteca</a>
+    </nav>
+    <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Comprobando</span><span class="status-extra" id="status-extra"></span></div>
   </header>
 
-  <main>
+  <main id="top">
     <section class="hero">
-      <h1>Un equipo de prompt engineers, <em>en tu navegador</em>.</h1>
-      <p>Seis agentes independientes, cada uno con su propia API. Escriben prompts larguísimos, como una Biblia, y el Archivista los guarda solo.</p>
+      <h1>Escribe una idea. Seis agentes la convierten en un prompt listo para producción.</h1>
+      <p class="lede">Cada agente trabaja por separado: uno analiza lo que necesitas, otro diseña el prompt, otro escribe los ejemplos, otro lo ataca para encontrar fallos y otro entrega la versión final. Un archivista guarda todo.</p>
+      <p class="hint">Toca la pantalla: los nanobots despiertan.</p>
+    </section>
+
+    <section class="console" id="lab" aria-labelledby="lab-h">
+      <h2 id="lab-h" class="sr-only">Laboratorio</h2>
+      <div class="field">
+        <div class="field-head">
+          <label for="idea">Tu idea</label>
+          <span class="count" id="count">0 de 6000</span>
+        </div>
+        <textarea id="idea" maxlength="6000" rows="5" placeholder="Describe qué quieres lograr con el prompt, aunque sea en una línea. Ejemplo: un asistente que prepare a una persona para entrevistas de marketing digital."></textarea>
+      </div>
+
+      <div class="params">
+        <fieldset class="seg">
+          <legend>Profundidad</legend>
+          <label><input type="radio" name="depth" value="standard"><span>Estándar</span></label>
+          <label><input type="radio" name="depth" value="bible" checked><span>Biblia</span></label>
+          <label><input type="radio" name="depth" value="extreme"><span>Biblia extrema</span></label>
+        </fieldset>
+        <div class="select">
+          <label for="target">Modelo destino</label>
+          <select id="target">
+            <option value="any">Cualquiera</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+            <option value="open">Código abierto (Llama, Mistral, Qwen)</option>
+          </select>
+        </div>
+        <div class="select">
+          <label for="lang">Idioma del resultado</label>
+          <select id="lang">
+            <option value="es">Español</option>
+            <option value="en">Inglés</option>
+            <option value="auto">El mismo de tu idea</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <p class="depth-note" id="depth-note"></p>
+        <div class="btns">
+          <button id="stop" class="btn" type="button" hidden>Detener</button>
+          <button id="save" class="btn" type="button">Guardar copia</button>
+          <button id="run" class="btn primary" type="button">Crear prompt</button>
+        </div>
+      </div>
     </section>
 
     <div id="banner" class="banner" role="status" hidden></div>
 
-    <section class="panel">
-      <label for="idea">Tu idea (cruda, sin pulir)</label>
-      <textarea id="idea" maxlength="6000" rows="5" placeholder="Ej: quiero un prompt para que la IA me ayude a preparar entrevistas de trabajo de marketing"></textarea>
-      <div class="row">
-        <span class="count" id="count">0 / 6000</span>
-        <div class="actions">
-          <button id="stop" class="btn" type="button" hidden>Detener</button>
-          <button id="save-now" class="btn" type="button">Guardar ahora</button>
-          <button id="run-team" class="btn primary" type="button">Ejecutar equipo completo</button>
-        </div>
+    <section class="team" id="team" aria-labelledby="team-h">
+      <div class="team-head">
+        <h2 id="team-h">Equipo de trabajo</h2>
+        <p class="team-meta" id="team-meta" aria-live="polite">Todavía no hay trabajo en curso.</p>
+      </div>
+      <div class="workspace">
+        <ol class="rail" id="rail" aria-label="Agentes"></ol>
+        <article class="viewer" aria-live="off">
+          <header class="viewer-head">
+            <div class="viewer-title">
+              <h3 id="v-title">Analista</h3>
+              <p id="v-meta">Sin resultado todavía.</p>
+            </div>
+            <div class="viewer-tools">
+              <div class="toggle" role="group" aria-label="Vista">
+                <button type="button" id="v-fmt" aria-pressed="true">Formato</button>
+                <button type="button" id="v-raw" aria-pressed="false">Texto</button>
+              </div>
+              <button type="button" class="btn small" id="v-run">Ejecutar solo este</button>
+              <button type="button" class="btn small" id="v-more">Ampliar</button>
+              <button type="button" class="btn small" id="v-copy">Copiar todo</button>
+            </div>
+          </header>
+          <div class="viewer-body doc" id="v-body" tabindex="0"></div>
+        </article>
       </div>
     </section>
 
-    <section class="grid" id="agents" aria-label="Agentes"></section>
-
-    <section class="final" id="final" hidden>
-      <h2>Listo: el equipo terminó</h2>
-      <p class="muted">El Archivista guardó el documento en tu biblioteca (abajo). Puedes abrirlo o descargarlo en Markdown.</p>
-    </section>
-
-    <section class="panel library" aria-label="Biblioteca">
-      <div class="row">
-        <h2>Biblioteca</h2>
-        <div class="actions">
-          <button id="copy-code" class="btn" type="button">Copiar mi código</button>
-          <button id="use-code" class="btn" type="button">Usar otro código</button>
+    <section class="final" id="final" hidden aria-labelledby="final-h">
+      <div class="final-head">
+        <div>
+          <h2 id="final-h">Prompt final</h2>
+          <p id="final-meta" class="muted"></p>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn" id="final-dl">Descargar todo (.md)</button>
+          <button type="button" class="btn primary" id="final-copy">Copiar prompt final</button>
         </div>
       </div>
-      <p class="muted small">Tu código es una clave privada guardada en este navegador. Con ese código recuperas tus prompts desde otro dispositivo.</p>
+      <pre class="final-pre" id="final-pre" tabindex="0"></pre>
+    </section>
+
+    <section class="library" id="library" aria-labelledby="lib-h">
+      <div class="lib-head">
+        <div>
+          <h2 id="lib-h">Biblioteca</h2>
+          <p class="muted">Todo lo que genera el equipo se guarda aquí. Tu código privado, guardado en este navegador, te permite recuperarlo desde otro dispositivo.</p>
+        </div>
+        <div class="btns">
+          <button id="copy-code" class="btn small" type="button">Copiar mi código</button>
+          <button id="use-code" class="btn small" type="button">Usar otro código</button>
+        </div>
+      </div>
+      <label class="sr-only" for="lib-search">Buscar en la biblioteca</label>
+      <input id="lib-search" class="search" type="search" placeholder="Buscar por título o etiqueta" autocomplete="off">
       <ul id="lib-list" class="lib-list"></ul>
-      <div id="viewer-wrap" hidden>
-        <div class="row"><h3 id="viewer-title"></h3><button id="viewer-close" class="btn" type="button">Cerrar</button></div>
-        <pre id="viewer" class="out viewer"></pre>
-      </div>
     </section>
   </main>
 
-  <footer>Prompt Lab · APIs independientes: /api/analyst · /api/architect · /api/examples · /api/critic · /api/optimizer · /api/archivist</footer>
+  <footer class="foot">
+    <p>Prompt Lab. Agentes independientes disponibles como API: analyst, architect, examples, critic, optimizer, archivist.</p>
+  </footer>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <header class="dlg-head">
+      <h3 id="dlg-title"></h3>
+      <div class="btns">
+        <button type="button" class="btn small" id="dlg-dl">Descargar .md</button>
+        <button type="button" class="btn small" id="dlg-close">Cerrar</button>
+      </div>
+    </header>
+    <div class="doc dlg-body" id="dlg-body" tabindex="0"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Prompt Lab necesita JavaScript para funcionar.</p></noscript>
   <script src="/app.js" type="module"></script>
 </body>
 </html>
