@@ -1,14 +1,7 @@
-// Mar de nanobots: una malla de puntos que ondula suave al fondo y forma olas donde tocas.
-// Ligero a propósito: 30 fps, sin enlaces entre puntos, sin sombras, y se degrada solo si el equipo va lento.
+// Nanobots de fondo: una malla de puntos luminosos en ola y un grupo de discos que puedes empujar y arrastrar.
+// Ligero a propósito: sprites precalculados, sin sombras en vivo, 30 fps y degradación automática si el equipo va lento.
 
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-function hexToRgb(hex) {
-  const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
-  if (!m) return null;
-  const n = parseInt(m[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
+const TAU = Math.PI * 2;
 
 export function createSea(canvas) {
   const ctx = canvas.getContext('2d', { alpha: true });
@@ -16,101 +9,143 @@ export function createSea(canvas) {
   const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
   if (!ctx) return { setBusy() {}, setMode() {}, refreshTheme() {}, ripple() {} };
 
-  let mode = 'full';                 // full | soft | off
-  let w = 0, h = 0, gap = 26, cols = 0, rows = 0, ox = 0, oy = 0;
-  let raf = 0, last = 0, phase = 0, heat = 0, busy = false;
-  let ripples = [], lastPt = null, slowFrames = 0, calmFrames = 0;
-  let col = { base: '', crest: '', act: [35, 64, 245] };
+  let mode = 'full';                       // full | soft | off
+  let w = 0, h = 0, raf = 0, last = 0, phase = 0, heat = 0, busy = false, slow = 0, heavy = 0;
+  let dotSprite = null, discSprites = [], dark = true;
+  let discs = [], ripples = [], ptr = { x: -999, y: -999, on: false, down: false, px: 0, py: 0, t: 0 };
+  let scale = 1;
 
+  /* ── sprites ── */
+  function palette() {
+    const root = document.documentElement, theme = root.dataset.theme;
+    dark = theme === 'dark' || (theme !== 'light' && darkMq.matches);
+    return dark
+      ? { dot: [70, 255, 175], tints: [[10, 150, 100], [14, 180, 118], [18, 205, 135], [70, 225, 165], [140, 240, 200]] }
+      : { dot: [10, 170, 108], tints: [[8, 120, 80], [10, 140, 92], [12, 160, 104], [40, 180, 128], [90, 205, 160]] };
+  }
+  function makeDot(rgb) {
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(0.25, `rgba(${rgb},0.75)`); g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, 32, 32); return c;
+  }
+  function makeDisc(tint) {
+    const S = 96, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d'), R = 34, cx = 44, cy = 46, [r, g, b] = tint;
+    // grosor (lado derecho) más oscuro
+    x.fillStyle = `rgb(${r * 0.55 | 0},${g * 0.6 | 0},${b * 0.6 | 0})`;
+    x.beginPath(); x.arc(cx + 9, cy + 4, R, 0, TAU); x.fill();
+    // cara
+    const gr = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    gr.addColorStop(0, `rgb(${Math.min(255, r + 40)},${Math.min(255, g + 40)},${Math.min(255, b + 40)})`);
+    gr.addColorStop(1, `rgb(${r},${g},${b})`);
+    x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.28)'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, R - 1, Math.PI * 0.95, Math.PI * 1.6); x.stroke();
+    return c;
+  }
   function refreshTheme() {
-    const root = document.documentElement;
-    const theme = root.dataset.theme;
-    const dark = theme === 'dark' || (theme !== 'light' && darkMq.matches);
-    const rgb = hexToRgb(getComputedStyle(root).getPropertyValue('--accent')) || [35, 64, 245];
-    const [r, g, b] = rgb;
-    col = { base: `rgba(${r},${g},${b},${dark ? 0.2 : 0.2})`, crest: `rgba(${r},${g},${b},${dark ? 0.5 : 0.46})`, act: rgb };
+    const p = palette();
+    dotSprite = makeDot(p.dot.join(','));
+    discSprites = p.tints.map(makeDisc);
     if (!raf) drawOnce();
   }
 
+  /* ── disposición ── */
   function layout() {
+    const dpr = 1;                              // 1×: suficiente y barato
     w = window.innerWidth; h = window.innerHeight;
-    canvas.width = w; canvas.height = h;      // 1 px lógico por píxel: suficiente para puntos de 2 px y mucho más barato
+    canvas.width = w * dpr; canvas.height = h * dpr;
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-    gap = (w < 640 ? 30 : 26) + (mode === 'soft' ? 8 : 0);
-    cols = Math.ceil(w / gap) + 2; rows = Math.ceil(h / gap) + 2;
-    ox = -gap / 2; oy = -gap / 2;
+    scale = Math.min(1, Math.max(0.55, w / 1000));
+    const mobile = w < 640;
+    const bx = mobile ? w * 0.48 : w * 0.72, by = mobile ? h * 0.56 : h * 0.5;
+    const sx = 60 * scale, sy = 52 * scale, old = discs;
+    discs = [];
+    for (let c = 0; c < 5; c++) for (let r = 0; r < 6; r++) {
+      const hx = bx + c * sx + Math.sin(r * 0.62) * 16 * scale, hy = by + r * sy + c * 7 * scale;
+      const o = old[c * 6 + r];
+      discs.push({ c, r, hx, hy, x: o ? o.x : hx, y: o ? o.y : hy, vx: 0, vy: 0, ph: (c * 6 + r) * 0.7 });
+    }
   }
 
   function addRipple(x, y) {
     if (mode === 'off' || motion.matches) return;
     ripples.push({ x, y, r: 0, age: 0 });
-    if (ripples.length > 5) ripples.shift();
+    if (ripples.length > 4) ripples.shift();
     start();
   }
 
+  /* ── dibujo ── */
+  const COLS = () => (mode === 'soft' ? 26 : w < 640 ? 24 : 46);
+  const ROWS = () => (mode === 'soft' ? 10 : 16);
+
   function draw() {
     ctx.clearRect(0, 0, w, h);
-    const amp = (mode === 'soft' ? 2.4 : 3.6) * (1 + heat * 0.9);
-    const crestAt = 0.55 - heat * 0.22;
-    const crest = [], act = [];
-    ctx.fillStyle = col.base;
+    const cols = COLS(), rows = ROWS();
+    const amp = (0.11 + heat * 0.06) * h, spanX = w * 1.5, horizon = h * 0.34, floor = h * 0.98;
+    // malla en perspectiva: v=0 cerca (abajo), v=1 lejos (arriba)
     for (let j = 0; j < rows; j++) {
-      const by = oy + j * gap;
+      const v = j / (rows - 1), s = 1 / (1 + 1.6 * v);
+      const yb = floor - (floor - horizon) * (1 - s) / (1 - 1 / 2.6) * 0.98;
       for (let i = 0; i < cols; i++) {
-        const bx = ox + i * gap + (j & 1 ? gap / 2 : 0);
-        const hgt = Math.sin(bx * 0.012 + by * 0.007 + phase) * 0.6 + Math.sin(by * 0.016 - bx * 0.005 - phase * 0.8) * 0.4;
-        let x = bx + Math.cos(phase + by * 0.011) * 1.2, y = by + hgt * amp, a = 0;
+        const u = i / (cols - 1) * 2 - 1;
+        const hgt = Math.sin(u * 3.1 + v * 5.2 - phase) * 0.6 + Math.sin(u * 5.3 - v * 3.4 + phase * 0.7) * 0.4;
+        let x = w * 0.5 + u * spanX * 0.5 * s, y = yb - hgt * amp * s * 0.9, a = 0.12 + 0.55 * s + Math.max(0, hgt) * 0.3;
+        if (x < -30 || x > w + 30) continue;
+        // empuje del puntero
+        if (ptr.on) { const dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy; if (d2 < 14400) { const d = Math.sqrt(d2) || 1, q = 1 - d / 120; x += (dx / d) * q * 18; y += (dy / d) * q * 18; a += q * 0.4; } }
         for (let k = 0; k < ripples.length; k++) {
-          const rp = ripples[k], dx = bx - rp.x, dy = by - rp.y;
-          if (dx > 260 + rp.r || dx < -260 - rp.r) continue;
-          const d = Math.sqrt(dx * dx + dy * dy), edge = d - rp.r;
-          if (edge > -64 && edge < 64) {
-            const life = 1 - rp.age / 1.7, q = Math.cos((edge / 64) * (Math.PI / 2)) * life;
-            if (q > a) a = q;
-            const push = q * 13 / (d || 1);
-            x += dx * push; y += dy * push;
-          }
+          const rp = ripples[k], dx = x - rp.x, dy = y - rp.y, d = Math.sqrt(dx * dx + dy * dy), e = d - rp.r;
+          if (e > -60 && e < 60) { const q = Math.cos((e / 60) * (Math.PI / 2)) * (1 - rp.age / 1.6); x += (dx / (d || 1)) * q * 12; y += (dy / (d || 1)) * q * 12; a += q * 0.5; }
         }
-        if (a > 0.1) act.push(x, y, a);
-        else if (hgt > crestAt) crest.push(x, y);
-        else ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+        const size = (2.5 + 11 * s) * (1 + Math.max(0, hgt) * 0.5);
+        ctx.globalAlpha = Math.min(1, a * (dark ? 1 : 0.9));
+        ctx.drawImage(dotSprite, x - size / 2, y - size / 2, size, size);
       }
     }
-    ctx.fillStyle = col.crest;
-    for (let n = 0; n < crest.length; n += 2) ctx.fillRect(crest[n] - 1.2, crest[n + 1] - 1.2, 2.4, 2.4);
-    const [r, g, b] = col.act;
-    for (let n = 0; n < act.length; n += 3) {
-      const a = act[n + 2], s = 2 + a * 2.6;
-      ctx.fillStyle = `rgba(${r},${g},${b},${0.35 + a * 0.6})`;
-      ctx.fillRect(act[n] - s / 2, act[n + 1] - s / 2, s, s);
+    // discos
+    const R = 25 * scale, S = R * 2.9;
+    for (let n = 0; n < discs.length; n++) {
+      const d = discs[n], spr = discSprites[d.c];
+      ctx.globalAlpha = 0.9 + heat * 0.1;
+      ctx.drawImage(spr, d.x - S * 0.46, d.y - S * 0.48, S, S);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawOnce() { if (mode === 'off') { ctx.clearRect(0, 0, w, h); return; } draw(); }
+
+  /* ── física de los discos ── */
+  function step(dt) {
+    const k = 0.06, damp = 0.84, bob = (3 + heat * 5) * scale;
+    for (const d of discs) {
+      const tx = d.hx + Math.cos(phase * 0.9 + d.ph) * bob, ty = d.hy + Math.sin(phase * 1.1 + d.ph) * bob;
+      d.vx += (tx - d.x) * k; d.vy += (ty - d.y) * k;
+      if (ptr.on) {
+        const dx = d.x - ptr.x, dy = d.y - ptr.y, dist = Math.hypot(dx, dy), reach = 120 * scale + 30;
+        if (dist < reach) {
+          const q = 1 - dist / reach;
+          if (ptr.down) { d.vx += (ptr.x - d.x) * 0.16 * q; d.vy += (ptr.y - d.y) * 0.16 * q; }      // arrastrar: los discos siguen al dedo
+          else { d.vx += (dx / (dist || 1)) * q * 5.5; d.vy += (dy / (dist || 1)) * q * 5.5; }          // pasar el cursor: los aparta
+        }
+      }
+      d.vx *= damp; d.vy *= damp; d.x += d.vx * dt * 30; d.y += d.vy * dt * 30;
     }
   }
 
-  function drawOnce() { if (mode === 'off') { ctx.clearRect(0, 0, w, h); return; } draw(); }
-
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    const interval = mode === 'soft' ? 66 : 33;
-    const gapMs = now - last;
+    const interval = mode === 'soft' ? 50 : 33, gapMs = now - last;
     if (gapMs < interval - 2) return;
     last = now;
     const dt = Math.min(gapMs / 1000, 0.1);
-
-    // Guardia de rendimiento: si el navegador entrega menos de ~18 fps de forma sostenida, bajamos a modo suave.
-    if (mode === 'full') {
-      if (gapMs > 58) { if (++slowFrames > 45) { setMode('soft', true); } } else slowFrames = Math.max(0, slowFrames - 1);
-    }
-
+    if (mode === 'full') { if (gapMs > 58) { if (++slow > 45) setMode('soft', true); } else slow = Math.max(0, slow - 1); }
     heat += ((busy ? 1 : 0) - heat) * Math.min(1, dt * 2);
-    phase += dt * (0.55 + heat * 0.7);
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const rp = ripples[i]; rp.age += dt; rp.r += 330 * dt;
-      if (rp.age > 1.7) ripples.splice(i, 1);
-    }
-    const t0 = performance.now();
-    draw();
-    // si dibujar tarda demasiado, también degradamos
-    if (mode === 'full' && performance.now() - t0 > 10 && ++calmFrames > 20) setMode('soft', true);
+    phase += dt * (0.5 + heat * 0.7);
+    if (ptr.on && !ptr.down && now - ptr.t > 1800) ptr.on = false;
+    for (let i = ripples.length - 1; i >= 0; i--) { const rp = ripples[i]; rp.age += dt; rp.r += 320 * dt; if (rp.age > 1.6) ripples.splice(i, 1); }
+    step(dt);
+    const t0 = performance.now(); draw();
+    if (mode === 'full' && performance.now() - t0 > 12 && ++heavy > 20) setMode('soft', true);
     if (document.hidden) stop();
   }
 
@@ -119,19 +154,20 @@ export function createSea(canvas) {
 
   function setMode(m, auto = false) {
     if (m === mode) return;
-    mode = m; slowFrames = 0; calmFrames = 0;
+    mode = m; slow = 0; heavy = 0;
     stop(); layout();
     if (mode === 'off') ctx.clearRect(0, 0, w, h); else { drawOnce(); start(); }
-    if (auto) document.dispatchEvent(new CustomEvent('pl:sea-auto'));
-    else document.dispatchEvent(new CustomEvent('pl:sea-mode', { detail: mode }));
+    document.dispatchEvent(new CustomEvent(auto ? 'pl:sea-auto' : 'pl:sea-mode', { detail: mode }));
   }
 
-  window.addEventListener('pointerdown', (e) => { lastPt = { x: e.clientX, y: e.clientY }; addRipple(e.clientX, e.clientY); }, { passive: true });
-  window.addEventListener('pointermove', (e) => {
-    if (!lastPt || !(e.buttons || e.pressure > 0)) return;
-    if (Math.hypot(e.clientX - lastPt.x, e.clientY - lastPt.y) > 48) { lastPt = { x: e.clientX, y: e.clientY }; addRipple(e.clientX, e.clientY); }
-  }, { passive: true });
-  window.addEventListener('pointerup', () => { lastPt = null; }, { passive: true });
+  /* ── puntero ── */
+  const mark = (e, down) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.t = performance.now(); if (down != null) ptr.down = down; };
+  window.addEventListener('pointerdown', (e) => { mark(e, true); addRipple(e.clientX, e.clientY); start(); }, { passive: true });
+  window.addEventListener('pointermove', (e) => { if (mode === 'off') return; mark(e); if (!raf) start(); }, { passive: true });
+  const release = () => { ptr.down = false; };
+  window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', release, { passive: true });
+  document.addEventListener('pointerleave', () => { ptr.on = false; ptr.down = false; });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); drawOnce(); }, 150); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
   motion.addEventListener?.('change', () => { if (motion.matches) { stop(); drawOnce(); } else start(); });
@@ -139,9 +175,5 @@ export function createSea(canvas) {
 
   layout(); refreshTheme(); drawOnce(); start();
 
-  return {
-    setBusy(v) { busy = !!v; if (v) start(); },
-    setMode, refreshTheme, ripple: addRipple,
-    get mode() { return mode; },
-  };
+  return { setBusy(v) { busy = !!v; if (v) start(); }, setMode, refreshTheme, ripple: addRipple, get mode() { return mode; } };
 }
