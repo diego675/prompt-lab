@@ -19,6 +19,9 @@ const TABS = [
 ];
 
 applyTheme();
+intro();
+reveal();
+spotlight();
 const sea = createSea($('sea'));
 sea.setMode(getSea());
 sea.refreshTheme();
@@ -72,4 +75,36 @@ window.addEventListener('hashchange', route);
 route();
 health();
 
+document.getElementById('cta-start').addEventListener('click', (e) => { e.preventDefault(); $('idea').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('idea').focus({ preventScroll: true }), 400); });
 $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
+
+/* ── intro animada (una vez por sesión) ── */
+function intro() {
+  const box = $('intro');
+  let seen = false;
+  try { seen = sessionStorage.getItem('pl_intro') === '1'; } catch {}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const done = () => { document.documentElement.classList.add('go'); try { sessionStorage.setItem('pl_intro', '1'); } catch {} box.classList.add('out'); setTimeout(() => box.remove(), 600); };
+  if (seen || reduce) { box.remove(); document.documentElement.classList.add('go'); return; }
+  $('intro-skip').addEventListener('click', done);
+  setTimeout(done, 1900);
+}
+
+/* ── aparición al hacer scroll ── */
+function reveal() {
+  const items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { items.forEach((n) => n.classList.add('in')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  items.forEach((n, i) => { n.style.transitionDelay = (i % 5) * 70 + 'ms'; io.observe(n); });
+}
+
+/* ── foco de luz que sigue al puntero en tarjetas ── */
+function spotlight() {
+  document.addEventListener('pointermove', (e) => {
+    const c = e.target.closest?.('.steps li, .tpl, .console, .panel, .set-group, .api-item');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', e.clientX - r.left + 'px');
+    c.style.setProperty('--my', e.clientY - r.top + 'px');
+  }, { passive: true });
+}

@@ -54,7 +54,17 @@
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 </svg>
 
+  <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="grid"></span></div>
   <canvas id="sea" aria-hidden="true"></canvas>
+
+  <div id="intro" class="intro" role="status" aria-label="Cargando Prompt Lab">
+    <div class="intro-in">
+      <img src="/favicon.svg" alt="" width="64" height="64">
+      <p class="intro-name">Prompt Lab</p>
+      <div class="intro-bar"><i></i></div>
+      <button type="button" id="intro-skip" class="btn small">Saltar intro</button>
+    </div>
+  </div>
 
   <header class="nav">
     <a class="brand" href="#/lab" aria-label="Prompt Lab, inicio"><img src="/favicon.svg" alt="" width="28" height="28"><span>Prompt Lab</span></a>
@@ -65,18 +75,26 @@
   <main id="top">
     <section class="view" id="view-lab" aria-label="Laboratorio">
       <div class="hero">
-        <div>
-          <h1>De una idea a un prompt listo para producción.</h1>
-          <p class="lede">Cinco agentes independientes trabajan en orden y un archivista guarda todo. Tú solo describes lo que quieres lograr.</p>
+        <h1><span class="l1">De una idea a un prompt</span> <span class="l2 grad">listo para producción.</span></h1>
+        <p class="lede">Cinco agentes independientes trabajan en orden, un archivista guarda todo y tú solo describes lo que quieres lograr.</p>
+        <div class="cta">
+          <a class="btn primary big" href="#idea" id="cta-start"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear mi prompt</span></a>
+          <a class="btn big ghost" href="#/templates"><svg class="i" aria-hidden="true"><use href="#i-template"/></svg><span>Ver plantillas</span></a>
         </div>
-        <ol class="steps" aria-label="Cómo trabaja el equipo">
-          <li><span><b>Analista</b>. Entiende qué necesitas de verdad.</span></li>
-          <li><span><b>Arquitecto</b>. Diseña el prompt maestro.</span></li>
-          <li><span><b>Ejemplos</b>. Escribe casos y pruebas.</span></li>
-          <li><span><b>Crítico</b>. Busca fallos y riesgos.</span></li>
-          <li><span><b>Optimizador</b>. Entrega la versión final.</span></li>
-        </ol>
+        <ul class="facts" aria-label="Datos">
+          <li><b>7</b><span>APIs independientes</span></li>
+          <li><b>24/7</b><span>siempre disponible</span></li>
+          <li><b>$0</b><span>planes gratuitos</span></li>
+        </ul>
       </div>
+      <div class="marquee" aria-hidden="true"><div class="track"><span>Analista</span><span>Arquitecto</span><span>Ejemplos</span><span>Crítico</span><span>Optimizador</span><span>Archivista</span><span>Analista</span><span>Arquitecto</span><span>Ejemplos</span><span>Crítico</span><span>Optimizador</span><span>Archivista</span></div></div>
+      <ol class="steps" aria-label="Cómo trabaja el equipo">
+        <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-analyst"/></svg><b>Analista</b><span>Entiende qué necesitas de verdad.</span></li>
+        <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-architect"/></svg><b>Arquitecto</b><span>Diseña el prompt maestro.</span></li>
+        <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-examples"/></svg><b>Ejemplos</b><span>Escribe casos y pruebas.</span></li>
+        <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-critic"/></svg><b>Crítico</b><span>Busca fallos y riesgos.</span></li>
+        <li class="reveal"><svg class="i" aria-hidden="true"><use href="#i-optimizer"/></svg><b>Optimizador</b><span>Entrega la versión final.</span></li>
+      </ol>
       <section class="console" aria-labelledby="lab-h">
         <h2 id="lab-h" class="sr-only">Crear un prompt</h2>
         <div class="field">
