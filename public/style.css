@@ -973,3 +973,20 @@ textarea:focus, select:focus, .search:focus, input:focus-visible { outline: 3px 
 /* Nanobots: solo en la parte de arriba de la portada, se desplazan con la página y se desvanecen hacia abajo */
 #sea { position: absolute; inset: 0 auto auto 0; z-index: 0; width: 100%; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
 body { position: relative; }
+
+/* Bloque final de la portada: panel negro sólido, texto alineado a la izquierda y botón a la derecha */
+.band, :root[data-theme="light"] .band, :root[data-theme="dark"] .band {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: 8px 40px; text-align: left;
+  padding: clamp(28px, 5vw, 64px); border-radius: 20px; border: var(--bw) solid var(--bd);
+  background: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.5px) 0 0 / 22px 22px, #000;
+  color: #fff; box-shadow: 8px 8px 0 #8a8a8a;
+}
+:root[data-theme="dark"] .band { border-color: #3a3a3a; box-shadow: none; }
+.band h2 { grid-column: 1; margin: 0; max-width: 16ch; font-size: clamp(32px, 5.4vw, 60px); line-height: 1; letter-spacing: -0.045em; color: #fff; }
+.band p { grid-column: 1; margin: 6px 0 0; max-width: 44ch; font-size: clamp(16px, 2vw, 19px); color: #bdbdbd; }
+.band .btn { grid-column: 2; grid-row: 1 / span 2; justify-self: end; background: #fff; color: #000; border-color: #fff; }
+.band .btn:hover { background: #fff; color: #000; box-shadow: 4px 4px 0 #8a8a8a; }
+@media (max-width: 720px) {
+  .band, :root[data-theme="light"] .band, :root[data-theme="dark"] .band { grid-template-columns: 1fr; box-shadow: 5px 5px 0 #8a8a8a; }
+  .band .btn { grid-column: 1; grid-row: auto; justify-self: stretch; margin-top: 16px; }
+}
