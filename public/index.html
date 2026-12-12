@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -71,6 +71,7 @@
     <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
     <div class="nav-r">
       <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Comprobando</span><span class="status-extra" id="status-extra"></span></div>
+      <button type="button" class="btn small pal-btn" id="pal-btn" aria-label="Buscar o ir a una sección"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
       <a class="btn primary small nav-cta" href="#/lab"><span>Crear prompt</span></a>
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     </div>
@@ -86,13 +87,7 @@
           <a class="btn primary big" href="#/lab"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Crear mi prompt</span></a>
           <a class="btn big ghost" href="#/templates"><svg class="i" aria-hidden="true"><use href="#i-template"/></svg><span>Ver plantillas</span></a>
         </div>
-        <ul class="facts" aria-label="Datos">
-          <li><b>7</b><span>APIs independientes</span></li>
-          <li><b>24/7</b><span>siempre disponible</span></li>
-          <li><b>$0</b><span>planes gratuitos</span></li>
-        </ul>
       </div>
-      <div class="marquee" aria-hidden="true"><div class="track"><span>Analista</span><span>Arquitecto</span><span>Ejemplos</span><span>Crítico</span><span>Optimizador</span><span>Archivista</span><span>Analista</span><span>Arquitecto</span><span>Ejemplos</span><span>Crítico</span><span>Optimizador</span><span>Archivista</span></div></div>
       <section class="sect" aria-labelledby="how-h">
         <h2 id="how-h" class="sh">Cómo trabaja el equipo</h2>
         <p class="sp muted">Cinco agentes, cada uno con su propia especialidad, trabajan uno tras otro.</p>
@@ -208,6 +203,14 @@
   <dialog id="dlg" aria-labelledby="dlg-title">
     <header class="dlg-head"><h3 id="dlg-title"></h3><div class="btns" id="dlg-actions"></div></header>
     <div class="doc dlg-body" id="dlg-body" tabindex="0"></div>
+  </dialog>
+
+  <dialog id="pal" aria-label="Buscar">
+    <div class="pal-in">
+      <div class="pal-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="pal-q" type="text" placeholder="Ir a una sección, abrir una herramienta o ejecutar una acción" autocomplete="off" aria-label="Buscar"></div>
+      <ul id="pal-list" class="pal-list" role="listbox"></ul>
+      <p class="pal-foot muted">Flechas para moverte, Enter para elegir, Esc para cerrar.</p>
+    </div>
   </dialog>
 
   <div id="print-area" aria-hidden="true"></div>

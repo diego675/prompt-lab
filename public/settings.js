@@ -3,7 +3,7 @@ import { el, icon, btn, lsGet, lsSet, parse, emit, on, toast, copyText, owner, u
 import { exportBackup, importBackup, clearLocalLibrary } from './library.js';
 
 const KT = 'pl_theme', KS = 'pl_sea', KP = 'pl_settings';
-export const getTheme = () => lsGet(KT) || 'dark';
+export const getTheme = () => lsGet(KT) || 'light';
 export function applyTheme(t = getTheme()) {
   const r = document.documentElement;
   r.dataset.theme = t === 'light' || t === 'dark' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

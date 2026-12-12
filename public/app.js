@@ -7,6 +7,7 @@ import { initTools } from './tools.js';
 import { initLibrary } from './library.js';
 import { setServer, loadRemote, renderLibrary } from './library.js';
 import { initApi } from './api.js';
+import { initPalette } from './palette.js';
 import { initSettings, applyTheme, getSea } from './settings.js';
 
 const TABS = [
@@ -83,6 +84,7 @@ initTools($('view-tools'));
 initLibrary($('view-library'));
 initApi($('view-api'));
 initSettings($('view-settings'), sea);
+initPalette(sea);
 window.addEventListener('hashchange', route);
 route();
 health();
