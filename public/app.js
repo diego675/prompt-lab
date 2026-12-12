@@ -60,6 +60,7 @@ function route() {
   document.querySelectorAll('[data-tab]').forEach((a) => (a.dataset.tab === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   document.title = (TABS.find((t) => t.id === id).label) + ' · Prompt Lab';
   window.scrollTo(0, 0);
+  sea.setVisible(id === 'home');
   if (id === 'library') renderLibrary();
   emit('route', id);
 }

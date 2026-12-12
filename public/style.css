@@ -969,3 +969,7 @@ textarea:focus, select:focus, .search:focus, input:focus-visible { outline: 3px 
 .pal-empty { padding: 24px 12px; color: var(--muted); cursor: default !important; }
 .pal-foot { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12.5px; }
 @media (hover: none) { .steps li:hover, .feat:hover, .tpl:hover, .lib-item:hover, .btn:hover { transform: none; box-shadow: none; } .feat:active, .tpl:active { background: var(--accent-soft); } .foot-grid { gap: 28px; } }
+
+/* Nanobots: solo en la parte de arriba de la portada, se desplazan con la página y se desvanecen hacia abajo */
+#sea { position: absolute; inset: 0 auto auto 0; z-index: 0; width: 100%; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+body { position: relative; }

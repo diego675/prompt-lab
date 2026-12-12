@@ -13,7 +13,7 @@ export function createSea(canvas) {
   let w = 0, h = 0, raf = 0, last = 0, phase = 0, heat = 0, busy = false, slow = 0, heavy = 0;
   let dotSprite = null, discSprites = [], dark = true;
   let discs = [], ripples = [], ptr = { x: -999, y: -999, on: false, down: false, px: 0, py: 0, t: 0 };
-  let scale = 1;
+  let scale = 1, visible = true;
 
   /* ── sprites ── */
   function palette() {
@@ -53,12 +53,12 @@ export function createSea(canvas) {
   /* ── disposición ── */
   function layout() {
     const dpr = 1;                              // 1×: suficiente y barato
-    w = window.innerWidth; h = window.innerHeight;
+    w = window.innerWidth; h = Math.round(Math.min(window.innerHeight * 0.92, w < 640 ? 700 : 780));
     canvas.width = w * dpr; canvas.height = h * dpr;
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     scale = Math.min(1, Math.max(0.55, w / 1000));
     const mobile = w < 640;
-    const bx = mobile ? w * 0.48 : w * 0.72, by = mobile ? h * 0.56 : h * 0.5;
+    const bx = mobile ? w * 0.48 : w * 0.72, by = mobile ? h * 0.6 : h * 0.46;
     const sx = 60 * scale, sy = 52 * scale, old = discs;
     discs = [];
     for (let c = 0; c < 5; c++) for (let r = 0; r < 6; r++) {
@@ -149,7 +149,8 @@ export function createSea(canvas) {
     if (document.hidden) stop();
   }
 
-  function start() { if (!raf && mode !== 'off' && !motion.matches && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  const inView = () => visible && window.scrollY < h + 40;
+  function start() { if (!raf && inView() && mode !== 'off' && !motion.matches && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
 
   function setMode(m, auto = false) {
@@ -161,9 +162,10 @@ export function createSea(canvas) {
   }
 
   /* ── puntero ── */
-  const mark = (e, down) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.t = performance.now(); if (down != null) ptr.down = down; };
-  window.addEventListener('pointerdown', (e) => { mark(e, true); addRipple(e.clientX, e.clientY); start(); }, { passive: true });
+  const mark = (e, down) => { ptr.x = e.pageX; ptr.y = e.pageY; ptr.on = true; ptr.t = performance.now(); if (down != null) ptr.down = down; };
+  window.addEventListener('pointerdown', (e) => { mark(e, true); addRipple(e.pageX, e.pageY); start(); }, { passive: true });
   window.addEventListener('pointermove', (e) => { if (mode === 'off') return; mark(e); if (!raf) start(); }, { passive: true });
+  window.addEventListener('scroll', () => { if (inView()) { if (!raf) start(); } else if (raf) stop(); }, { passive: true });
   const release = () => { ptr.down = false; };
   window.addEventListener('pointerup', release, { passive: true });
   window.addEventListener('pointercancel', release, { passive: true });
@@ -175,5 +177,6 @@ export function createSea(canvas) {
 
   layout(); refreshTheme(); drawOnce(); start();
 
-  return { setBusy(v) { busy = !!v; if (v) start(); }, setMode, refreshTheme, ripple: addRipple, get mode() { return mode; } };
+  function setVisible(v) { visible = !!v; canvas.style.display = visible ? '' : 'none'; if (visible) { layout(); drawOnce(); start(); } else stop(); }
+  return { setVisible, setBusy(v) { busy = !!v; if (v) start(); }, setMode, refreshTheme, ripple: addRipple, get mode() { return mode; } };
 }
