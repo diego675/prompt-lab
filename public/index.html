@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Lab</title>
+  <meta name="description" content="Un equipo de agentes que arma prompts como un prompt engineer.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span> Prompt Lab</div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="status-text">Comprobando…</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Un equipo de prompt engineers, <em>en tu navegador</em>.</h1>
+      <p>Seis agentes independientes, cada uno con su propia API. Escriben prompts larguísimos, como una Biblia, y el Archivista los guarda solo.</p>
+    </section>
+
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <section class="panel">
+      <label for="idea">Tu idea (cruda, sin pulir)</label>
+      <textarea id="idea" maxlength="6000" rows="5" placeholder="Ej: quiero un prompt para que la IA me ayude a preparar entrevistas de trabajo de marketing"></textarea>
+      <div class="row">
+        <span class="count" id="count">0 / 6000</span>
+        <div class="actions">
+          <button id="stop" class="btn" type="button" hidden>Detener</button>
+          <button id="save-now" class="btn" type="button">Guardar ahora</button>
+          <button id="run-team" class="btn primary" type="button">Ejecutar equipo completo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="agents" aria-label="Agentes"></section>
+
+    <section class="final" id="final" hidden>
+      <h2>Listo: el equipo terminó</h2>
+      <p class="muted">El Archivista guardó el documento en tu biblioteca (abajo). Puedes abrirlo o descargarlo en Markdown.</p>
+    </section>
+
+    <section class="panel library" aria-label="Biblioteca">
+      <div class="row">
+        <h2>Biblioteca</h2>
+        <div class="actions">
+          <button id="copy-code" class="btn" type="button">Copiar mi código</button>
+          <button id="use-code" class="btn" type="button">Usar otro código</button>
+        </div>
+      </div>
+      <p class="muted small">Tu código es una clave privada guardada en este navegador. Con ese código recuperas tus prompts desde otro dispositivo.</p>
+      <ul id="lib-list" class="lib-list"></ul>
+      <div id="viewer-wrap" hidden>
+        <div class="row"><h3 id="viewer-title"></h3><button id="viewer-close" class="btn" type="button">Cerrar</button></div>
+        <pre id="viewer" class="out viewer"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>Prompt Lab · APIs independientes: /api/analyst · /api/architect · /api/examples · /api/critic · /api/optimizer · /api/archivist</footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+import { providerCount } from './_lib/core.js';
+import { storeEnabled } from './_lib/store.js';
+
+// Estado del servicio (útil para monitoreo 24/7 con UptimeRobot, etc.)
+export default function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(200).json({
+    status: 'ok',
+    agents: ['analyst', 'architect', 'examples', 'critic', 'optimizer', 'archivist'],
+    archive: storeEnabled(),
+    providers: providerCount(),
+    time: new Date().toISOString(),
+  });
+}
